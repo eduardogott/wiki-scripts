@@ -4,7 +4,7 @@ Scripts de usuário simples, de um arquivo só, para a **Wikipédia em portuguê
 
 | Script | O que faz |
 |---|---|
-| [DireitoAoVoto.js](scripts/DireitoAoVoto.js) | Nas páginas de votação, confere o [direito ao voto](https://pt.wikipedia.org/wiki/Wikipédia:Direito_a_voto) de cada voto e põe **[anular]** ao lado dos que não cumprem as regras |
+| [DireitoAoVoto.js](scripts/DireitoAoVoto.js) — documentação: [Usuário:Hyperxzy/Direito ao Voto](https://pt.wikipedia.org/wiki/Usuário:Hyperxzy/Direito_ao_Voto) ([fonte](docs/DireitoAoVoto.wiki)) | Nas páginas de votação, confere o [direito ao voto](https://pt.wikipedia.org/wiki/Wikipédia:Direito_a_voto) de cada voto e põe **[anular]** ao lado dos que não cumprem as regras |
 
 ## DireitoAoVoto
 
@@ -68,8 +68,15 @@ O workflow [`.github/workflows/publicar.yml`](.github/workflows/publicar.yml):
 | Quando | O que faz |
 |---|---|
 | Push em qualquer ramo ou pull request | Roda os testes (`npm test`) |
-| Push no ramo padrão (`main`) | Testa e, se passar, publica cada arquivo de `scripts/` cujo conteúdo mudou |
+| Push no ramo padrão (`main`) | Testa e, se passar, publica cada arquivo de `scripts/` e a sua documentação, só as páginas cujo conteúdo mudou |
 | *Run workflow* (aba Actions) | Publica sob demanda; com **Só simular**, só mostra o que mudaria; dá para escolher os arquivos |
+
+| Origem | Página |
+|---|---|
+| `scripts/<nome>.js` | `Usuário:Hyperxzy/Scripts/<nome>.js` |
+| `docs/<nome>.wiki` | a página da linha `// Documentação: [[…]]` do cabeçalho do script (ex.: `Usuário:Hyperxzy/Direito ao Voto`), com o campo `versão` da infobox preenchido com a `VERSAO` do script |
+
+**Edições feitas na wiki:** a documentação só é substituída se a última edição dela foi da própria publicação (resumo "Atualização de…"). Se alguém a editou na wiki, ela é pulada com um aviso no Actions: leve a mudança para `docs/<nome>.wiki` e rode o workflow com **Substituir a documentação mesmo se editada na wiki**. O código é sempre substituído (o repositório é a fonte).
 
 Para ligar:
 
@@ -99,7 +106,7 @@ Para testar na wiki sem publicar: abra uma página de votação, defina `window.
 
 ### Novo script
 
-Ponha o arquivo em `scripts/` com o mesmo formato: cabeçalho em comentários (com a ligação para a página na wiki), o código entre `//<nowiki>` e `//</nowiki>`, e uma constante `VERSAO`. A próxima publicação cria a página `Usuário:Hyperxzy/Scripts/<arquivo>`.
+Ponha o arquivo em `scripts/` com o mesmo formato: cabeçalho em comentários (com a ligação para a página na wiki e a linha `// Documentação: [[…]]`), o código entre `//<nowiki>` e `//</nowiki>`, e uma constante `VERSAO`. Escreva a documentação em `docs/<nome>.wiki`, com a infobox `{{Info/Script de usuário}}` (o campo `versão` é preenchido na publicação). A próxima publicação cria as duas páginas.
 
 ## Créditos
 

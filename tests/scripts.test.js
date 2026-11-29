@@ -26,3 +26,16 @@ fs.readdirSync( DIR ).filter( ( f ) => f.endsWith( '.js' ) ).forEach( ( f ) => {
 		assert.match( codigo, /\bVERSAO\s*=\s*'\d+\.\d+\.\d+'/, 'falta a constante VERSAO' );
 	} );
 } );
+
+fs.readdirSync( path.join( __dirname, '..', 'docs' ) ).filter( ( f ) => f.endsWith( '.wiki' ) ).forEach( ( f ) => {
+	test( 'docs/' + f + ' tem script e página de destino', () => {
+		const nome = f.replace( /\.wiki$/, '' );
+		const script = path.join( DIR, nome + '.js' );
+		const doc = fs.readFileSync( path.join( __dirname, '..', 'docs', f ), 'utf8' );
+
+		assert.ok( fs.existsSync( script ), 'falta scripts/' + nome + '.js' );
+		assert.match( fs.readFileSync( script, 'utf8' ), /^\/\/\s*Documentação:\s*\[\[[^\]|]+\]\]/m, 'o script não diz a página da documentação' );
+		assert.match( doc, /^\|\s*versão\s*=/m, 'a infobox não tem o campo "versão" (preenchido na publicação)' );
+		assert.ok( doc.includes( 'Usuário:Hyperxzy/Scripts/' + nome + '.js' ), 'a documentação não liga para o código' );
+	} );
+} );

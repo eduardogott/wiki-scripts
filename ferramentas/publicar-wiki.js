@@ -5,6 +5,14 @@
  * (Especial:BotPasswords). O arquivo vai como está: o cabeçalho e o
  * //<nowiki> … //</nowiki> já ficam no próprio arquivo.
  *
+ * Documentação: se existir docs/<nome>.wiki (ex.: docs/DireitoAoVoto.wiki), ela
+ * vai para a página indicada no cabeçalho do script, na linha
+ * "// Documentação: [[Usuário:…]]", com o campo "versão" da infobox trocado
+ * pela VERSAO do script. Como a documentação também pode ser editada na wiki,
+ * ela só é substituída se a última edição foi desta publicação (resumo
+ * começando por "Atualização de"); se não, é pulada com um aviso, para que a
+ * mudança seja levada antes para o repositório (ou use FORCAR_DOC=true).
+ *
  * Só edita as páginas cujo conteúdo mudou; as outras ficam como estão.
  *
  * Uso (na raiz do repositório):  npm run publicar
@@ -16,6 +24,7 @@
  *   ARQUIVOS            só estes arquivos, separados por vírgula (padrão: todos de scripts/)
  *   WIKI_SUMMARY        complemento do resumo de edição (ex.: o commit)
  *   DRY_RUN             "true" = só mostra o que mudaria, sem editar
+ *   FORCAR_DOC          "true" = substitui a documentação mesmo se editada na wiki
  *
  * A senha de robô precisa das permissões "Editar páginas existentes",
  * "Criar, editar e mover páginas" (para criar a página na primeira vez) e
@@ -27,11 +36,14 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 
 const DIR = path.resolve( __dirname, '..', 'scripts' );
+const DOCS = path.resolve( __dirname, '..', 'docs' );
 const API = process.env.WIKI_API || 'https://pt.wikipedia.org/w/api.php';
 const BASE = process.env.WIKI_BASE || 'Usuário:Hyperxzy/Scripts/';
 const USER = process.env.WIKI_BOT_USER;
 const PASS = process.env.WIKI_BOT_PASSWORD;
 const DRY = /^(1|true|sim)$/i.test( process.env.DRY_RUN || '' );
+const FORCAR_DOC = /^(1|true|sim)$/i.test( process.env.FORCAR_DOC || '' );
+const PROPRIO = /^Atualização de /;
 const UA = 'WikiScriptsPublisher/1.0 (https://github.com/eduardogott/wiki-scripts; User:Hyperxzy)';
 
 const cookies = {};
@@ -85,12 +97,16 @@ async function login() {
 	console.log( 'Conectado como ' + r.login.lgusername );
 }
 
-/** Conteúdo atual da página; null se ela não existe */
+/** Conteúdo, resumo e autor da última edição; null se a página não existe */
 async function atual( titulo ) {
-	const r = await api( { action: 'query', prop: 'revisions', titles: titulo, rvprop: 'content', rvslots: 'main' } );
+	const r = await api( { action: 'query', prop: 'revisions', titles: titulo, rvprop: 'content|comment|user', rvslots: 'main' } );
 	const p = r.query.pages[ 0 ];
 
-	return p.missing ? null : p.revisions[ 0 ].slots.main.content;
+	return p.missing ? null : {
+		texto: p.revisions[ 0 ].slots.main.content,
+		resumo: p.revisions[ 0 ].comment || '',
+		usuario: p.revisions[ 0 ].user || ''
+	};
 }
 
 /** Versão declarada no script (VERSAO = '1.2.3'), se houver */
@@ -98,6 +114,38 @@ function versao( texto ) {
 	const m = /\bVERSAO\s*=\s*'([^']+)'/.exec( texto );
 
 	return m ? m[ 1 ] : '';
+}
+
+/** Página da documentação, da linha "// Documentação: [[…]]" do cabeçalho */
+function paginaDaDocumentacao( texto ) {
+	const m = /^\/\/\s*Documentação:\s*\[\[([^\]|]+)/m.exec( texto );
+
+	return m ? m[ 1 ].trim() : null;
+}
+
+/** Páginas a publicar para um arquivo de scripts/: o código e, se houver, a documentação */
+function paginas( f ) {
+	const codigo = fs.readFileSync( path.join( DIR, f ), 'utf8' );
+	const v = versao( codigo );
+	const nome = f.replace( /\.(?:js|css)$/, '' );
+	const doc = path.join( DOCS, nome + '.wiki' );
+	const res = [ { titulo: BASE + f, texto: codigo, nome: nome, versao: v } ];
+
+	if ( fs.existsSync( doc ) ) {
+		const titulo = paginaDaDocumentacao( codigo );
+
+		if ( !titulo ) {
+			throw new Error( 'docs/' + nome + '.wiki existe, mas ' + f + ' não tem a linha "// Documentação: [[…]]"' );
+		}
+		res.push( {
+			titulo: titulo,
+			texto: fs.readFileSync( doc, 'utf8' ).replace( /^(\|\s*versão\s*=\s*).*$/m, '$1' + v ),
+			nome: nome,
+			versao: v,
+			documentacao: true
+		} );
+	}
+	return res;
 }
 
 function arquivos() {
@@ -125,21 +173,27 @@ async function main() {
 		token = ( await api( { action: 'query', meta: 'tokens', type: 'csrf' } ) ).query.tokens.csrftoken;
 	}
 
-	for ( const f of lista ) {
-		const titulo = BASE + f;
-		const texto = fs.readFileSync( path.join( DIR, f ), 'utf8' );
+	// O código primeiro; a documentação de cada script logo depois
+	for ( const pagina of [].concat( ...lista.map( paginas ) ) ) {
+		const titulo = pagina.titulo;
+		const texto = pagina.texto;
 		const antes = await atual( titulo );
-		const v = versao( texto );
-		const resumo = 'Atualização de ' + f.replace( /\.(?:js|css)$/, '' ) + ( v ? ' ' + v : '' ) +
+		const resumo = 'Atualização de ' + pagina.nome + ( pagina.versao ? ' ' + pagina.versao : '' ) +
 			( process.env.WIKI_SUMMARY ? ' (' + process.env.WIKI_SUMMARY + ')' : '' );
 
-		if ( antes !== null && antes.replace( /\s+$/, '' ) === texto.replace( /\s+$/, '' ) ) {
+		if ( antes && antes.texto.replace( /\s+$/, '' ) === texto.replace( /\s+$/, '' ) ) {
 			console.log( '= ' + titulo + ' (sem alterações)' );
+			continue;
+		}
+		if ( pagina.documentacao && antes && !FORCAR_DOC && !PROPRIO.test( antes.resumo ) ) {
+			console.log( '::warning::' + titulo + ' foi editada na wiki por ' + antes.usuario + ' ("' + antes.resumo.slice( 0, 80 ) +
+				'") e não foi substituída. Leve a mudança para docs/' + pagina.nome + '.wiki e rode o workflow com ' +
+				'"Substituir a documentação mesmo se editada na wiki".' );
 			continue;
 		}
 		mudaram++;
 		if ( DRY ) {
-			console.log( '~ ' + titulo + ' (seria ' + ( antes === null ? 'criada' : 'atualizada' ) + ': "' + resumo + '")' );
+			console.log( '~ ' + titulo + ' (seria ' + ( !antes ? 'criada' : 'atualizada' ) + ': "' + resumo + '")' );
 			continue;
 		}
 		const r = await api( {

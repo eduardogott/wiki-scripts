@@ -1,6 +1,7 @@
 // [[Usuário:Hyperxzy/Scripts/DireitoAoVoto.js]]
 // DireitoAoVoto — confere, voto por voto, o direito ao voto ([[WP:DV]]) nas
 // páginas de votação e oferece [anular] nos votos que não cumprem as regras.
+// Documentação: [[Usuário:Hyperxzy/Direito ao Voto]]
 // Código-fonte: https://github.com/eduardogott/wiki-scripts
 //
 // Instalação (em Especial:Minha página/common.js):
@@ -50,8 +51,8 @@ var PADRAO = {
 	secoesIgnoradas: /coment|discuss|pergunt|evid[eê]ncia|defesa|avalia[çc]|conclus|prorroga/i,
 	// Consultas simultâneas à API
 	simultaneas: 3,
-	// Página do script (ligada no resumo de edição)
-	pagina: 'Usuário:Hyperxzy/Scripts/DireitoAoVoto.js'
+	// Documentação (ligada no resumo de edição e no resumo do topo)
+	documentacao: 'Usuário:Hyperxzy/Direito ao Voto'
 };
 
 /* ------------------------------------------------------------------ *
@@ -819,7 +820,7 @@ function anular( voto, motivo ) {
 			title: titulo,
 			text: linhas.join( '\n' ),
 			summary: 'Anulando o voto de [[Especial:Contribuições/' + voto.usuario + '|' + voto.usuario + ']], sem [[WP:DV|direito ao voto]] — ' +
-				limparMotivo( motivo ).slice( 0, 250 ) + ' (via [[' + cfg.pagina + '|DireitoAoVoto]])',
+				limparMotivo( motivo ).slice( 0, 250 ) + ' (via [[' + cfg.documentacao + '|Direito ao Voto]])',
 			basetimestamp: pag.timestamp,
 			starttimestamp: pag.agora,
 			nocreate: 1,
@@ -994,6 +995,7 @@ function executar( inicioManual, pedido ) {
 	if ( cfg.simular ) {
 		$barra.append( ' ', $( '<i>' ).text( '[modo de simulação: nada é gravado]' ) );
 	}
+	$barra.append( ' ', $( '<a>' ).attr( { href: mw.util.getUrl( cfg.documentacao ), title: 'Documentação do script' } ).text( '(ajuda)' ) );
 	$conteudo.prepend( $barra );
 
 	lerPagina().then( function ( p ) {

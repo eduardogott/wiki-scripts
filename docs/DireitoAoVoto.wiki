@@ -1,0 +1,57 @@
+{{Info/Script de usuário
+|nome               = Direito ao Voto
+|descrição          = Confere o direito ao voto de cada voto<br/>e ajuda a anular os inválidos
+|autor              = [[Usuário:Hyperxzy|Hyperxzy]]
+|estado             = beta
+|temas              = Todos
+|versão             = 1.0.0
+|código             = [[Usuário:Hyperxzy/Scripts/DireitoAoVoto.js]]
+|github             = eduardogott/wiki-scripts
+}}
+O '''Direito ao Voto''' confere, voto por voto, se quem votou cumpre o [[Wikipédia:Direito a voto|direito ao voto]] e põe um link '''[anular]''' ao lado dos votos que não cumprem.
+
+== Instalação ==
+Adicione a linha abaixo à sua [[Especial:Minha página/common.js|common.js]]:
+
+<syntaxhighlight lang="javascript" copy>
+importScript('Usuário:Hyperxzy/Scripts/DireitoAoVoto.js') // Ligação: [[Usuário:Hyperxzy/Scripts/DireitoAoVoto.js]]
+</syntaxhighlight>
+
+O script roda sozinho nas subpáginas de [[Wikipédia:Votações]] e nos pedidos e candidaturas de [[Wikipédia:Administradores/Pedidos de aprovação|administrador]], [[Wikipédia:Eliminadores/Pedidos de aprovação|eliminador]], [[Wikipédia:Burocratas/Pedidos de aprovação|burocrata]], [[Wikipédia:Verificadores de contas/Candidaturas|verificador de contas]] e [[Wikipédia:Supressores/Candidaturas|supressor]]. Em outras páginas do domínio Wikipédia, use '''Ferramentas › Conferir direito ao voto'''.
+
+== O que confere ==
+Para cada voto assinado (itens <code>#</code> das seções de votação), as regras de [[WP:DV]]:
+# conta registrada (votos de IP não valem);
+# primeira edição há mais de 90 dias antes do início da votação;
+# mais de 300 edições no domínio principal antes do início da votação;
+# não ser robô.
+
+No topo da página aparece um resumo com o '''início da votação''' considerado e quantos votos têm direito. O início vem de <code><nowiki>{{Wikipédia/Votação|início=…}}</nowiki></code>, de um aviso como "Esta votação iniciou-se às…" ou, na falta deles, da criação da página; confira e, se preciso, use '''[alterar]'''.
+
+== Anular um voto ==
+Ao lado de cada voto sem direito aparece, por exemplo, <span style="color:#d73333">⚠ sem direito ao voto (regra 3: 120 edições no domínio principal) [anular]</span>. Ao clicar em '''[anular]''', confirme o motivo (já preenchido) e o script edita a página como pede a política:
+
+<pre>
+#:<s>voto</s> {{subst:direito ao voto|motivo}} assinatura
+</pre>
+
+(com <code>::</code> em vez de <code>#:</code> quando é o primeiro voto da lista). Só aquela linha muda, e o script lê de novo a página antes de gravar. Lembre-se de avisar o votante, se for o caso, com <code><nowiki>{{subst:voto|página}}</nowiki></code>.
+
+Em votações encerradas, a verificação aparece, mas sem o [anular].
+
+== Opções ==
+Para experimentar sem gravar nada, ponha antes do <code>importScript</code>:
+
+<syntaxhighlight lang="javascript">
+window.direitoAoVotoConfig = { simular: true };
+</syntaxhighlight>
+
+Outras opções: <code>mostrarValidos: true</code> (marca os votos válidos com ✓) e <code>prefixos</code> (páginas em que o script roda sozinho).
+
+== Limites ==
+* As edições contadas são as que existem hoje; o script não julga se cada uma é "válida".
+* Sockpuppets não são detectados.
+* Uma conta renomeada depois do voto aparece como "não verificado".
+* A decisão de anular é sempre de quem clica: confira antes.
+
+Erros e sugestões: [[Usuário Discussão:Hyperxzy]] ou no [https://github.com/eduardogott/wiki-scripts GitHub].

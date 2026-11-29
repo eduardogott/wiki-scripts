@@ -2,7 +2,9 @@
 #
 # - Pull requests e pushes em qualquer ramo: só testa (npm test).
 # - Push no ramo padrão (main): testa e publica cada arquivo de scripts/ em
-#   Usuário:Hyperxzy/Scripts/<arquivo>, editando só as páginas que mudaram.
+#   Usuário:Hyperxzy/Scripts/<arquivo> e, se houver docs/<nome>.wiki, a
+#   documentação na página indicada no cabeçalho do script (ex.:
+#   Usuário:Hyperxzy/Direito ao Voto), editando só as páginas que mudaram.
 #   Precisa dos segredos WIKI_BOT_USER e WIKI_BOT_PASSWORD (senha de robô de
 #   Especial:BotPasswords); sem eles, a publicação é pulada com um aviso.
 #   Para desligar a publicação automática, crie a variável do repositório
@@ -20,6 +22,10 @@ on:
     inputs:
       simular:
         description: 'Só simular (mostra o que mudaria, sem editar)'
+        type: boolean
+        default: false
+      forcar_doc:
+        description: 'Substituir a documentação mesmo se editada na wiki'
         type: boolean
         default: false
       arquivos:
@@ -67,6 +73,7 @@ jobs:
           WIKI_BOT_USER: ${{ secrets.WIKI_BOT_USER }}
           WIKI_BOT_PASSWORD: ${{ secrets.WIKI_BOT_PASSWORD }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.simular }}
+          FORCAR_DOC: ${{ github.event_name == 'workflow_dispatch' && inputs.forcar_doc }}
           ARQUIVOS: ${{ github.event_name == 'workflow_dispatch' && inputs.arquivos || '' }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |

@@ -1,0 +1,75 @@
+# Testa os scripts e, no ramo padrão, publica na wiki os que mudaram.
+#
+# - Pull requests e pushes em qualquer ramo: só testa (npm test).
+# - Push no ramo padrão (main): testa e publica cada arquivo de scripts/ em
+#   Usuário:Hyperxzy/Scripts/<arquivo>, editando só as páginas que mudaram.
+#   Precisa dos segredos WIKI_BOT_USER e WIKI_BOT_PASSWORD (senha de robô de
+#   Especial:BotPasswords); sem eles, a publicação é pulada com um aviso.
+#   Para desligar a publicação automática, crie a variável do repositório
+#   PUBLICAR_NA_WIKI com o valor "nao".
+# - "Run workflow" (aba Actions): publica sob demanda, com a opção de só simular.
+#
+# A publicação roda no ambiente "wiki": em Settings › Environments › wiki dá
+# para exigir aprovação manual antes de cada publicação.
+name: Testar e publicar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: 'Só simular (mostra o que mudaria, sem editar)'
+        type: boolean
+        default: false
+      arquivos:
+        description: 'Só estes arquivos de scripts/ (separados por vírgula; vazio = todos)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Testar
+        run: npm test
+
+  publicar:
+    needs: testar
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && vars.PUBLICAR_NA_WIKI != 'nao'))
+    runs-on: ubuntu-latest
+    environment: wiki
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Publicar na wiki
+        env:
+          WIKI_BOT_USER: ${{ secrets.WIKI_BOT_USER }}
+          WIKI_BOT_PASSWORD: ${{ secrets.WIKI_BOT_PASSWORD }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.simular }}
+          ARQUIVOS: ${{ github.event_name == 'workflow_dispatch' && inputs.arquivos || '' }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          titulo=$(printf '%s' "$COMMIT_MSG" | head -n1 | cut -c1-150)
+          export WIKI_SUMMARY="GitHub ${GITHUB_SHA::7}${titulo:+: $titulo}"
+          node ferramentas/publicar-wiki.js

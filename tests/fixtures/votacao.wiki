@@ -1,0 +1,32 @@
+{{Wikipédia/Votação|resumo=Proposta de exemplo|início=19h39min de 14 de novembro de 2026 (UTC)|fim=23h59min de 29 de novembro de 2026 (UTC)}}
+== Proposta ==
+Texto da proposta, com uma lista numerada que não é voto:
+# Primeira regra proposta;
+# Segunda regra proposta, citando [[Usuário:Alguém]] sem assinatura.
+
+=== Votação ===
+==== A favor ====
+# [[Usuário:Ana Exemplo|<span style="color:#036">Ana</span>]] ([[Usuário Discussão:Ana Exemplo|discussão]]) 19h51min de 14 de novembro de 2026 (UTC)
+#--[[User:Beto|'''Beto''']] <small>[[User talk:Beto|disc.]]</small> 20h02min de 14 de novembro de 2026 (UTC) - Concordo com o que disse [[Usuário:Ana Exemplo|Ana]].
+# Apoio, como já tinha dito [[User:Ana Exemplo|Ana]] na esplanada. [[Usuário(a):Carla_Teste|Carla]] <sup>[[Usuário(a) Discussão:Carla Teste|fala]]</sup> 20h15min de 14 de novembro de 2026 (UTC)
+#—[[User:Dario|Dario]] «[[User talk:Dario|msg]] ˱<small><sub>[[Special:Contributions/Dario|C]] [[Special:Log/Dario|L]]</sub></small>˲» 21h00min de 14 de novembro de 2026 (UTC)
+# '''[[Usu%C3%A1rio(a):%C3%89rica_Nova|Érica Nova]]'''<sup>([[Usuário(a)_Discussão:Érica_Nova|Fale comigo]])</sup> 23h20min de 14 de novembro de 2026 (UTC)
+#: Pergunta para a Érica. [[Usuário:Beto|Beto]] 23h30min de 14 de novembro de 2026 (UTC)
+# [[Especial:Contribuições/203.0.113.7|203.0.113.7]] 01h05min de 15 de novembro de 2026 (UTC)
+#:<s>[[Usuário:Fábio Antigo|Fábio]] 02h00min de 15 de novembro de 2026 (UTC)</s> <span style="font-size:85%;"><span style="color: red;">regra 3</span> (ver [[Wikipédia:Direito a voto]])</span> [[Usuário:Ana Exemplo|Ana]] 03h00min de 15 de novembro de 2026 (UTC)
+# <s>[[usuário:gabi|Gabi]] 04h00min de 15 de novembro de 2026 (UTC)</s> mudei de ideia
+<!--
+# [[Usuário:Oculto|Oculto]] 05h00min de 15 de novembro de 2026 (UTC)
+-->
+# [[Usuário:Hugo|Hugo]] <!-- comentário --> 06h00min de 15 de novembro de 2026 (UTC)
+
+==== Contra ====
+::<s>[[Usuário:Ivo|Ivo]] 07h00min de 15 de novembro de 2026 (UTC)</s> {{direito ao voto|regra 2}} [[Usuário:Ana Exemplo|Ana]] 08h00min de 15 de novembro de 2026 (UTC)
+# [[Usuário:Beto|Beto]] 20h02min de 14 de novembro de 2026 (UTC) (outra questão, mesmo minuto)
+#
+
+==== Abstenções ====
+#
+
+=== Comentários ===
+# Comentário numerado de [[Usuário:Jota|Jota]] 09h00min de 15 de novembro de 2026 (UTC)
